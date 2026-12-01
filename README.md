@@ -47,7 +47,7 @@ The page follows the system color scheme until a visitor chooses Light mode or D
 
 ## Adding project details
 
-Spotlight cards contain publication details, a short summary, and an Explore project link. Framework images appear on the project pages. Full explanations belong in the corresponding project page.
+Spotlight cards sit side by side on desktop and stack on narrow screens. Each contains publication details, an Explore project link, and an empty 16:9 media area. Insert an image with descriptive alt text or a video with controls inside the corresponding `spotlight-media` element; add captions when needed. Framework images and full explanations remain on the project pages.
 
 - Expand Overview with the problem and motivation.
 - Add a concept figure under Key idea, with descriptive alt text and a caption.
