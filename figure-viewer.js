@@ -18,7 +18,7 @@
   const back = document.querySelector('header a');
   heading.textContent = `Figure ${number} · ${label}`;
   document.title = `${label} | VA-Assembly`;
-  image.src = `images/VA-Assembly/Fig${number}.svg`;
+  image.src = `assets/projects/va-assembly/fig-${number.padStart(2, '0')}.svg`;
   image.alt = `VA-Assembly Figure ${number}: ${label}`;
   image.width = Math.round(width);
   image.height = Math.round(height);

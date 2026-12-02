@@ -12,9 +12,10 @@
   <meta property="og:url" content="https://yjkim-me.github.io/design-automation.html" />
   <title>3D Part Arrangement for Automated Conceptual Design in Multi-variant Product Manufacturing | Yeon-Jae Kim</title>
   <script src="theme.js?v=20261119"></script>
-  <link rel="stylesheet" href="style.css?v=20261120-1" />
+  <script src="research-media.js?v=20261201-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261201-22" />
   <link rel="stylesheet" href="project.css?v=20261119-2" />
-  <link rel="stylesheet" href="design-automation.css?v=20261120-1" />
+  <link rel="stylesheet" href="design-automation.css?v=20261202-8" />
 </head>
 <body class="design-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,43 +31,99 @@
       <p class="authors"><strong>Yeon-Jae Kim</strong>, Sangwon Kang, Byung-Kwon Min</p>
       <div class="publication-meta"><p class="venue"><a href="https://www.kspe.or.kr/event/index.html?event=49" target="_blank" rel="noopener noreferrer">KSPE Spring Conference</a> · May 2026</p><span class="presentation-award"><span class="award-star" aria-hidden="true">★</span> Outstanding Presentation Award</span></div>
     </header>
-    <aside class="design-tldr" aria-label="Research in brief">
-      <p><strong>TL;DR</strong> Connect user requirements to product structure, generated 3D parts, and their spatial arrangement in one workflow for conceptual design across product variants.</p>
-    </aside>
-    <section class="project-section design-overview" id="overview" aria-labelledby="overview-title">
-      <h2 id="overview-title">Overview</h2>
-      <p>Conceptual product design connects what a product should do with the components and spatial structure needed to realize it. For products with multiple variants, this means considering both the role of each component and how the components fit into an overall design.</p>
-      <p>This work explores a workflow that links user requirements, product specification, part generation, and 3D arrangement. A specification describes the product’s structure and functions; component images and 3D assets are then generated and arranged into a product concept.</p>
-      <p>The luggage example connects the case, handle, and casters to their functions, illustrating the transition from a user’s idea to an estimated 3D part arrangement.</p>
-    </section>
-    <section class="project-section" id="method" aria-labelledby="method-title">
-      <header class="design-method-heading" id="key-idea">
-        <p class="research-type">Design workflow</p>
-        <h2 id="method-title">From Product Specification to 3D Arrangement</h2>
-        <p>Connect product structure and function with generated components and their estimated poses.</p>
+    <section class="project-section design-pipeline" id="overview" aria-labelledby="pipeline-title">
+      <header class="design-section-heading" id="method">
+        <h2 id="pipeline-title">Overview</h2>
+        <p>This work proposes a generative framework for automating conceptual design, from product definition to 3D part arrangement. Generative models first translate the user's idea into a document describing the product's structure and functions, then generate images of the overall product and its components. These images are used to create separate 3D models of the product and its parts. Finally, the positions, orientations, and scales of the independently generated parts are estimated to form the final design concept.</p>
       </header>
       <figure class="project-figure">
-        <a class="framework-link" href="design-framework.html" target="_blank" rel="noopener noreferrer" aria-label="Open the design automation framework viewer"><img src="images/design_automation_framework.svg" alt="Design automation pipeline from user requirements through structure and function, generated images and 3D parts, to an estimated part arrangement." width="3923" height="1265" loading="lazy" /></a>
-        <figcaption>Conceptual design and 3D part arrangement framework presented at KSPE Spring 2026.</figcaption>
+        <a class="framework-link" href="design-framework.html" target="_blank" rel="noopener noreferrer" aria-label="Open the design automation framework viewer"><img src="assets/projects/design-automation/framework.svg" alt="User requirements become a product specification, component images and 3D assets, and an arranged product concept." width="3923" height="1265" loading="lazy" /></a>
       </figure>
-      <ol class="project-steps">
-        <li><h3>Product specification</h3><p>Translate the user’s idea into a description of product structure and function. In the luggage example, the case provides storage, the handle supports pulling, and the casters enable rolling.</p></li>
-        <li><h3>Part generation</h3><p>Generate images of the specified components and corresponding 3D assets, connecting the product description to part-level geometry.</p></li>
-        <li><h3>3D part arrangement</h3><p>Estimate the spatial arrangement of the generated parts with guidance from an image generation model, forming a conceptual product configuration.</p></li>
-      </ol>
-      <!-- Add further verified examples or method details here when available. -->
     </section>
-    <!-- Results: remove hidden after adding real result images, videos, or evaluation data. -->
-    <section class="project-section" id="results" aria-labelledby="results-title" hidden>
-      <h2 id="results-title">Results</h2>
-      <!-- Add verified qualitative examples and quantitative results here. -->
+    <section class="project-section design-method" id="method-details" aria-labelledby="method-details-title">
+      <h2 id="method-details-title">Methodology</h2>
+      <div class="design-method-pair">
+      <article class="design-method-row" id="product-specification" aria-labelledby="specification-title">
+        <div class="design-method-copy">
+          <h3 id="specification-title">Product Specification</h3>
+          <p>The user interacts with an agent powered by a language model to define the product's functions and structure. Based on the product specification, the agent generates multiple candidate product images. The user selects a preferred design to determine the product's appearance.</p>
+        </div>
+        <figure class="design-method-figure">
+          <a href="assets/projects/design-automation/product_specification.svg" target="_blank" rel="noopener noreferrer" aria-label="View full-size product specification image">
+            <img src="assets/projects/design-automation/product_specification.svg" alt="Agent interaction defining luggage functions and components, followed by product image selection." width="2040" height="1477" loading="lazy" decoding="async" />
+          </a>
+        </figure>
+      </article>
+      <article class="design-method-row" id="asset-generation" aria-labelledby="asset-generation-title">
+        <div class="design-method-copy">
+          <h3 id="asset-generation-title">Asset Generation</h3>
+          <p>The selected product image then serves as a reference for generating individual component images. Finally, the product and component images are passed to large-scale generative models to produce their 3D geometries.</p>
+        </div>
+        <figure class="design-method-figure">
+          <a href="assets/projects/design-automation/asset_generation.svg" target="_blank" rel="noopener noreferrer" aria-label="View full-size asset generation image">
+            <img src="assets/projects/design-automation/asset_generation.svg" alt="Generation of luggage and component images, followed by individual 3D assets for the case, handle, and caster." width="1978" height="1477" loading="lazy" decoding="async" />
+          </a>
+        </figure>
+      </article>
+      </div>
+      <article class="design-method-row" id="part-arrangement" aria-labelledby="arrangement-title">
+        <div class="design-method-copy">
+          <h3 id="arrangement-title">3D Part Arrangement</h3>
+          <p>The independently generated 3D parts are assembled into a complete product by estimating their poses and scales. Each part is placed in a shared 3D scene using rotation, scale, and translation parameters. The scene is rendered into images through differentiable Gaussian splatting, and noise is added before the images are passed to a diffusion model. The model provides score-based guidance toward the target product image, which is backpropagated through the renderer to update the arrangement parameters. Repeating these updates progressively adjusts the parts' positions, orientations, and scales to align their arrangement with the target product image.</p>
+        </div>
+        <figure class="design-method-figure">
+          <a href="assets/projects/design-automation/3D_part_arrangement.png" target="_blank" rel="noopener noreferrer" aria-label="View full-size part arrangement image">
+            <img src="assets/projects/design-automation/3D_part_arrangement.png" alt="Part pose and scale optimization through multi-view Gaussian splatting, diffusion loss, and backpropagation." width="2821" height="1403" loading="lazy" decoding="async" />
+          </a>
+        </figure>
+      </article>
+    </section>
+    <section class="project-section design-demonstration" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">System Demonstration</h2>
+      <article class="design-method-row" id="coffee-grinder-example" aria-labelledby="coffee-grinder-title">
+        <div class="design-method-copy">
+          <h3 id="coffee-grinder-title">Coffee Grinder: From Specification to Arrangement</h3>
+          <p id="system-description">An AI agent generates a manual coffee grinder design through dialogue with the user. The resulting specification is stored as a JSON file containing structured information about the product and each component. Individual 3D parts are then generated and arranged by estimating their poses and scales. The independently generated parts initially have unrelated positions, orientations, and sizes. Iterative updates bring them into a coherent product structure, completing the workflow from product specification to 3D arrangement.</p>
+        </div>
+        <figure class="design-video">
+          <video controls playsinline preload="none" poster="assets/projects/design-automation/coffee-grinder-design-cropped-poster.jpg" width="1604" height="738" aria-label="Coffee grinder demonstration of the complete conceptual design pipeline" aria-describedby="system-description">
+            <source src="assets/projects/design-automation/coffee-grinder-design-cropped.mp4" type="video/mp4" />
+            <a href="assets/projects/design-automation/coffee-grinder-design-cropped.mp4">Download the coffee grinder demonstration</a>
+          </video>
+        </figure>
+      </article>
+      <article class="design-method-row" id="bicycle-examples" aria-labelledby="bicycle-title">
+        <div class="design-method-copy">
+          <h3 id="bicycle-title">Bicycle Design under Different Input Conditions</h3>
+        <p id="bicycle-description">The pipeline supports flexible bicycle design across different input conditions, including text descriptions, supplied components, and existing CAD geometry. By generating and arranging parts around these inputs, it produces varied product concepts that reflect the user's requirements.</p>
+        </div>
+        <figure class="design-video">
+        <video controls playsinline preload="none" poster="assets/projects/design-automation/bicycle-variants-cropped-poster.jpg" width="1750" height="838" aria-label="Three bicycle design variants, showing user inputs, generated parts, and initial and final arrangements" aria-describedby="bicycle-description">
+          <source src="assets/projects/design-automation/bicycle-variants-cropped.mp4" type="video/mp4" />
+          <a href="assets/projects/design-automation/bicycle-variants-cropped.mp4">Download the bicycle demonstration</a>
+        </video>
+        </figure>
+      </article>
+    </section>
+    <section class="project-section" id="manufacturing" aria-labelledby="manufacturing-title">
+      <h2 id="manufacturing-title">Application</h2>
+      <div class="design-method-row">
+        <div class="design-method-copy">
+        <p id="manufacturing-description">The proposed framework was applied to the design and manufacture of a manual coffee grinder. Starting from the user's requirements, images and 3D models of the product and its components were generated, and the individual parts were arranged to form the design. Other researchers in our laboratory then planned the manufacturing processes and fabricated the components using machining and additive manufacturing. This example demonstrates how the conceptual design framework can be integrated into a workflow that connects design, process planning, and physical production.</p>
+        </div>
+        <figure class="design-video">
+        <video controls playsinline preload="none" poster="assets/projects/design-automation/manufacturing-workflow-cropped-poster.jpg" width="1806" height="876" aria-label="Coffee grinder workflow from conceptual design to process planning, machining, and additive manufacturing" aria-describedby="manufacturing-description">
+          <source src="assets/projects/design-automation/manufacturing-workflow-cropped.mp4" type="video/mp4" />
+          <a href="assets/projects/design-automation/manufacturing-workflow-cropped.mp4">Download the manufacturing demonstration</a>
+        </video>
+        </figure>
+      </div>
     </section>
     <section class="project-section" id="conference" aria-labelledby="conference-title">
       <h2 id="conference-title">At the conference</h2>
-      <p>Presented at the KSPE Spring Conference in May 2026 and recognized with the Outstanding Presentation Award.</p>
             <div class="conference-gallery" aria-label="KSPE conference photos">
               <figure class="conference-photo">
-                <img src="images/kspe_presentation_2026.jpg" alt="Yeon-Jae Kim presenting 3D part arrangement for automated conceptual design at the KSPE Spring Conference." width="3781" height="2836" loading="lazy" decoding="async" />
+                <img src="assets/projects/design-automation/presentation.jpg" alt="Yeon-Jae Kim presenting 3D part arrangement for automated conceptual design at the KSPE Spring Conference." width="3781" height="2836" loading="lazy" decoding="async" />
                 <figcaption>Oral presentation · KSPE Spring 2026</figcaption>
               </figure>
               <figure class="conference-photo">
@@ -80,7 +137,7 @@
               </figure>
             </div>
     </section>
-    <div class="project-bottom"><a href="index.html#featured-research">← Back to Spotlight</a><a href="va-assembly.html">Explore VA-Assembly →</a></div>
+    <div class="project-bottom"><a href="index.html#featured-research">← Back to Spotlight</a></div>
   </main>
   <footer><div class="footer-shell"><span>© 2026 Yeon-Jae Kim</span><a href="mailto:yeonjaekim@yonsei.ac.kr">Contact</a></div></footer>
 </body>

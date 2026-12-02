@@ -12,9 +12,9 @@
   <meta property="og:url" content="https://yjkim-me.github.io/va-assembly.html" />
   <title>VA-Assembly: View-Aligned Score Guidance for Training-Free 3D Part Assembly | Yeon-Jae Kim</title>
   <script src="theme.js?v=20261119"></script>
-  <link rel="stylesheet" href="style.css?v=20261120-1" />
+  <link rel="stylesheet" href="style.css?v=20261202-spotlight-3" />
   <link rel="stylesheet" href="project.css?v=20261119-2" />
-  <link rel="stylesheet" href="va-assembly.css?v=20261120-11" />
+  <link rel="stylesheet" href="va-assembly.css?v=20261202-5" />
 </head>
 <body class="va-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,83 +32,61 @@
       <div class="project-resources"><a class="paper-pill arxiv-pill" href="https://arxiv.org/abs/2611.20788" target="_blank" rel="noopener noreferrer">arXiv ↗</a><a class="paper-pill" href="https://arxiv.org/pdf/2611.20788" target="_blank" rel="noopener noreferrer">PDF ↗</a></div>
     </header>
     <aside class="va-tldr" aria-label="Research in brief">
-      <p><strong>TL;DR</strong> Given a single reference image and independently prepared 3D parts, VA-Assembly uses view-aligned diffusion guidance to optimize their position, orientation, and scale—without additional training, while keeping each part separately editable.</p>
+      <p><strong>TL;DR</strong> VA-Assembly uses a single reference image to arrange independently prepared 3D parts. View-aligned diffusion guidance optimizes their positions, orientations, and scales without additional training, while preserving each part as a separate, editable component.</p>
     </aside>
     <section class="project-section va-abstract" id="abstract" aria-labelledby="abstract-title">
       <h2 id="abstract-title">Abstract</h2>
-      <p>Image-to-3D models can reconstruct an object from a single image, but typically produce a monolithic representation. Editing, replacing, or reconfiguring individual components requires explicit part-level structure. Existing part-aware generation and learning-based assembly methods often depend on part-level supervision, category-specific priors, or paired part-layout training data.</p>
-      <p>We consider independently prepared or generated 3D parts with no predefined inter-part relationships, shared coordinate frames, or consistent scales. The challenge is to assemble these parts into a reference-consistent object while preserving each component as a separate, editable asset.</p>
-      <p>We introduce <strong>VA-Assembly</strong>, a training-free framework that optimizes part translation, rotation, and scale from a single reference image. Its core is <strong>view-aligned score guidance</strong>: a frozen diffusion model is conditioned on same-view renderings of a reference-derived 3D representation, providing structural guidance under large initial misalignment. Only part transformations are updated; the input geometries remain fixed and explicitly separable. The framework requires no annotated part layouts or category-specific assembly training, and supports downstream component-level editing, replacement, and reconfiguration.</p>
+      <p>Image-to-3D foundation models have improved 3D reconstruction, but typically produce monolithic representations without explicit part-level structure. Part-aware generation and learning-based assembly methods often require part-level supervision, category-specific priors, or paired part-layout training data. We instead consider a practical but underexplored setting in which independently prepared or generated 3D parts have no predefined inter-part relationships, shared coordinate frames, or consistent scales, and must be assembled into a reference-consistent object from a single image. We present VA-Assembly, a training-free framework for 3D part assembly through part-level transformation estimation using view-aligned diffusion guidance. Given a reference image and fixed 3D part geometries, VA-Assembly optimizes each part's translation, rotation, and scale. We condition a frozen view-conditioned diffusion model on same-view renderings of a reference-derived monolithic 3D representation, producing score gradients geometrically aligned with the part configuration. This guidance provides multi-view structural cues under large initial misalignment. By repurposing pretrained visual-structural priors as transformation-level supervision, VA-Assembly requires no annotated part layouts, predefined part taxonomies, category-specific assembly training, or bounding-box-based layout initialization. Experiments compare VA-Assembly with geometric registration and compositional layout baselines using each baseline's supported transformation components, showing improved part-wise transformation estimation. Ablation studies show that view-aligned conditioning, rather than diffusion guidance alone, is critical for reliable transformation gradients. Updating only part transformations preserves explicit component separability and supports component-level editing, replacement, and reconfiguration.</p>
     </section>
     <section class="project-section" id="overview" aria-labelledby="overview-title">
       <h2 id="overview-title">Overview</h2>
-      <p>VA-Assembly estimates the translation, rotation, and scale of independently prepared 3D parts from a single reference image. The parts have no predefined inter-part layout, shared coordinate frame, or consistent scale. Their geometries remain fixed and explicitly separable throughout optimization.</p>
+      <p>VA-Assembly arranges independently prepared 3D parts to match a single reference image. The parts begin without a predefined layout, shared coordinate frame, or consistent scale. The framework optimizes their translations, rotations, and scales while keeping their geometries fixed and each component separately editable.</p>
       <figure class="va-figure" id="fig-1">
-        <a class="va-figure-frame" href="framework.html?figure=1" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 1: From independent parts to an assembled object"><img src="images/VA-Assembly/Fig1.svg" alt="Pipeline from reference-image-based 3D asset preparation to view-aligned transformation optimization and an assembled suitcase." width="4257" height="1402" loading="eager" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=1" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 1: From independent parts to an assembled object"><img src="assets/projects/va-assembly/fig-01.svg" alt="Pipeline from reference-image-based 3D asset preparation to view-aligned transformation optimization and an assembled suitcase." width="4257" height="1402" loading="eager" decoding="async" /></a>
         <figcaption><span>Fig. 1 · Overview of the VA-Assembly pipeline: 3D asset preparation and view-aligned score-guided transformation optimization.</span></figcaption>
       </figure>
     </section>
     <section class="project-section va-guidance" id="method" aria-labelledby="key-idea">
-      <header class="va-guidance-heading">
-        <p class="research-type">Core method</p>
-        <h2 id="key-idea">View-Aligned Score Guidance</h2>
-        <p class="va-section-lead">Transformation-level supervision from a pretrained view-conditioned diffusion prior.</p>
-      </header>
-      <p>The key idea is to condition a frozen view-conditioned diffusion model on <strong>same-view renderings of a reference-derived monolithic 3D representation</strong>. The conditioning signal and the current part configuration share the same camera viewpoint, yielding geometrically aligned score gradients for part translation, rotation, and scale.</p>
+      <h2 id="key-idea">View-Aligned Score Guidance</h2>
       <section class="va-subsection" id="conditioning-detail" aria-labelledby="conditioning-title">
-        <h3 id="conditioning-title">Diffusion Score Guidance and Target-View Conditioning</h3>
-        <p>Original Zero-1-to-3 predicts a target view from a fixed source image and a relative camera pose. VA-Assembly instead uses a target-view rendering of the monolithic reference as the condition. This anchors the score to view-specific silhouette, part proportions, and inter-part layout.</p>
+        <h3 id="conditioning-title">Target-View Conditioning</h3>
+        <p>Zero-1-to-3 predicts a target view from a source image and a relative camera pose. VA-Assembly instead conditions the frozen, pretrained model on a rendering of a reference-derived 3D representation from the same viewpoint as the current part arrangement. Matching the viewpoints aligns the guidance with the reference silhouette, part proportions, and relative part positions. At higher noise levels, the guidance emphasizes overall structure; at lower noise levels, it preserves finer boundary details. This motivates using score distillation sampling (SDS) to guide the initial arrangement.</p>
         <div class="va-figure-pair">
           <figure class="va-figure" id="fig-2">
-        <a class="va-figure-frame" href="framework.html?figure=2" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 2: A more consistent target view"><img src="images/VA-Assembly/Fig2.svg" alt="Original Zero-1-to-3 and view-aligned conditioning compared through reference images, generated images, and difference maps." width="3190" height="2110" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=2" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 2: A more consistent target view"><img src="assets/projects/va-assembly/fig-02.svg" alt="Original Zero-1-to-3 and view-aligned conditioning compared through reference images, generated images, and difference maps." width="3190" height="2110" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 2 · Effect of view-aligned score guidance on target-view generation. Darker difference maps indicate smaller discrepancies.</span></figcaption>
       </figure>
           <div id="noise-detail"><figure class="va-figure" id="fig-3">
-        <a class="va-figure-frame" href="framework.html?figure=3" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 3: Global structure and local detail"><img src="images/VA-Assembly/Fig3.svg" alt="A broken goblet rendering and reference condition with decoded clean-latent estimates at diffusion timesteps 850, 450, and 250." width="3020" height="2083" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=3" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 3: Global structure and local detail"><img src="assets/projects/va-assembly/fig-03.svg" alt="A broken goblet rendering and reference condition with decoded clean-latent estimates at diffusion timesteps 850, 450, and 250." width="3020" height="2083" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 3 · Clean-latent estimates decoded at different diffusion timesteps. High-noise guidance emphasizes broad structure; lower-noise guidance retains local detail.</span></figcaption>
       </figure></div>
         </div>
-        <p class="va-context">Higher-noise scores induce broader layout and silhouette corrections, while lower-noise scores retain local boundary information. This supports using SDS as early-stage global structural guidance.</p>
       </section>
       <section class="va-subsection" aria-labelledby="sds-title">
         <h3 id="sds-title">View-Aligned SDS Objective</h3>
-        <p>The current composition is rendered, encoded, and perturbed with Gaussian noise. The frozen diffusion model predicts the noise under the same-view reference condition. The resulting score gradients are backpropagated through differentiable rendering to update <strong>only the part transformation parameters</strong>.</p>
+        <p>The current part arrangement is rendered and encoded into a latent representation, then perturbed with Gaussian noise. The frozen diffusion model predicts the noise using the reference rendering from the same viewpoint. The relative camera transformation is set to the identity, so the model evaluates the current and reference renderings without a change in viewpoint. The resulting score gradients are backpropagated through the differentiable renderer to update only the parts’ translation, rotation, and scale parameters.</p>
         <figure class="va-figure" id="fig-4">
-        <a class="va-figure-frame" href="framework.html?figure=4" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 4: The two branches meet in a shared view"><img src="images/VA-Assembly/Fig4.svg" alt="Diagram of matched-view reference conditioning, current rendering, a frozen Zero-1-to-3 model, and gradients flowing back to the part transformations." width="6013" height="2256" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=4" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 4: The two branches meet in a shared view"><img src="assets/projects/va-assembly/fig-04.svg" alt="Diagram of matched-view reference conditioning, current rendering, a frozen Zero-1-to-3 model, and gradients flowing back to the part transformations." width="6013" height="2256" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 4 · View-aligned score distillation for part transformation optimization. Gradients are backpropagated from the same-view-conditioned diffusion model to the part transformations.</span></figcaption>
       </figure>
-        <p class="va-context">The relative camera transformation condition is set to the identity view change: each score is evaluated against a same-view reference, rather than a novel-view prediction from a fixed source image.</p>
-      </section>
-      <section class="va-subsection" id="views-detail" aria-labelledby="views-title">
-        <h3 id="views-title">Multi-View Score Aggregation</h3>
-        <p>Single-view SDS can produce projection-biased gradients. VA-Assembly aggregates view-aligned scores across 12 randomly sampled viewpoints per iteration, providing complementary silhouette, depth, and occlusion constraints for 3D transformation optimization.</p>
-        <figure class="va-figure" id="fig-5">
-        <a class="va-figure-frame" href="framework.html?figure=5" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 5: One view leaves some directions weakly constrained"><img src="images/VA-Assembly/Fig5.svg" alt="Single-view rendering of a 3D object beside a visualization of projection-biased SDS gradients." width="2797" height="1541" loading="lazy" decoding="async" /></a>
-        <figcaption><span>Fig. 5 · View-dependent 3D SDS gradients from single-view rendering, motivating multi-view score aggregation.</span></figcaption>
-      </figure>
-      </section>
-      <section class="va-subsection" aria-labelledby="refinement-title">
-        <h3 id="refinement-title">Late-Stage Geometric and Photometric Refinement</h3>
-        <p>View-aligned SDS drives coarse global arrangement for the first 40 iterations. Visibility-filtered Chamfer distance and RGB consistency are activated during the final 10 iterations to refine visible-surface alignment and appearance consistency.</p>
       </section>
     </section>
     <section class="project-section" id="results" aria-labelledby="results-title">
       <h2 id="results-title">Results</h2>
       <section class="va-subsection" aria-labelledby="arrangement-title">
         <h3 id="arrangement-title">Comparison with 3D Part Arrangement Methods</h3>
-        <p>The transformation benchmark contains 80 target compositions using GSO and Breaking Bad assets, with substantial initial translation, rotation, and scale perturbations.</p>
+        <p>The benchmark contains 80 target compositions built from GSO and Breaking Bad assets, with substantial initial perturbations in part translation, rotation, and scale. Table 2 compares each baseline with VA-Assembly using the same active transformation parameters. Fig. 6 shows a separate qualitative comparison under full-transformation perturbations: VA-Assembly optimizes translation, rotation, and scale, while Go-ICP cannot correct scale and REPARO cannot correct rotation.</p>
         <div class="va-results-grid">
           <div class="va-results-visual">
             <figure class="va-figure" id="fig-6">
-        <a class="va-figure-frame" href="framework.html?figure=6" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 6: Arrangement results"><img src="images/VA-Assembly/Fig6.svg" alt="Six assembly comparisons showing initial states, targets, Go-ICP, TEASER++, REPARO, and VA-Assembly outputs." width="9295" height="7088" loading="lazy" decoding="async" /></a>
-        <figcaption><span>Fig. 6 · Qualitative comparison on Breaking Bad (top three rows) and GSO (bottom three rows) under challenging initialization.</span></figcaption>
+        <a class="va-figure-frame" href="framework.html?figure=6" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 6: Arrangement results"><img src="assets/projects/va-assembly/fig-06.svg" alt="Six assembly comparisons showing initial states, targets, Go-ICP, TEASER++, REPARO, and VA-Assembly outputs." width="9295" height="7088" loading="lazy" decoding="async" /></a>
+        <figcaption><span>Fig. 6 · Qualitative comparison on Breaking Bad (top three rows) and GSO (bottom three rows) under full-transformation perturbations. Baselines retain their supported transformation parameters.</span></figcaption>
       </figure>
-            <p class="va-context">Go-ICP does not estimate scale and REPARO does not estimate rotation. Quantitative comparisons therefore use each baseline’s supported transformation components.</p>
           </div>
           <div id="quantitative-results">
           <div class="va-table-wrap" role="region" aria-label="Table 2: all transformation protocols" tabindex="0">
           <table class="va-table">
-            <caption>Table 2: Quantitative comparison within baseline-supported transformation spaces</caption>
+            <caption>Table 2 · Quantitative comparison within the transformation components supported by each baseline.</caption>
             <colgroup><col class="va-parameter-col" /><col class="va-method-col" /></colgroup>
             <colgroup span="2"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
             <thead>
@@ -175,40 +153,36 @@
             </tbody>
           </table>
         </div>
-          <p class="va-source">Ours denotes VA-Assembly. Mean and SD are reported separately; lower is better. NCS denotes normalized coordinates. A dash indicates a transformation component not optimized in that protocol. <a href="https://arxiv.org/html/2611.20788v1#S5.T2" target="_blank" rel="noopener noreferrer">Table 2 in the paper ↗</a></p>
         </div>
         </div>
       </section>
       <section class="va-subsection" id="part-structure" aria-labelledby="part-title">
         <h3 id="part-title">Comparison with Part-Aware 3D Generation Methods</h3>
-        <p>VA-Assembly preserves explicit part organization and direct component-level editability. Assembled and exploded views compare the final part-aware outputs with Part123 and OmniPart; these are generation baselines, not direct part transformation optimization baselines.</p>
+        <p>Assembled and exploded views compare the component structure of VA-Assembly outputs with those of Part123 and OmniPart. VA-Assembly preserves the input parts as separate, editable components. Part123 and OmniPart serve as part-aware generation baselines in this comparison; the preceding benchmark evaluates methods that optimize part transformations.</p>
         <figure class="va-figure" id="fig-7">
-        <a class="va-figure-frame" href="framework.html?figure=7" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 7: Inspect the exploded views"><img src="images/VA-Assembly/Fig7.svg" alt="Six reference images with assembled and exploded outputs from Part123, OmniPart, and VA-Assembly, showing how component organization differs." width="4206" height="3922" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=7" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 7: Inspect the exploded views"><img src="assets/projects/va-assembly/fig-07.svg" alt="Six reference images with assembled and exploded outputs from Part123, OmniPart, and VA-Assembly, showing how component organization differs." width="4206" height="3922" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 7 · Qualitative comparison with part-aware 3D generation methods. Assembled and exploded views visualize part-level structure.</span></figcaption>
       </figure>
       </section>
       <section class="va-subsection" id="guidance-evidence" aria-labelledby="ablation-title">
         <h3 id="ablation-title">Ablation Studies</h3>
-        <p>Under global initialization, view-aligned SDS produces translation updates more closely aligned with the ground-truth direction than RGB supervision. A cosine similarity closer to 1 indicates better alignment with the correct update direction.</p>
+        <p>In the paper's global-initialization experiment, view-aligned SDS produces translation updates that align more closely with the direction toward the target than updates from RGB supervision. Cosine similarity is measured between each update and the vector from the current part position to its target position; values closer to 1 indicate better alignment. Separate SDS-only ablations compare view-aligned conditioning with single-view and conventional multi-view Zero-1-to-3 guidance, excluding geometric and RGB refinement losses to isolate the guidance signal.</p>
         <figure class="va-figure" id="fig-8">
-        <a class="va-figure-frame" href="framework.html?figure=8" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 8: Reading the update directions"><img src="images/VA-Assembly/Fig8.svg" alt="Line plot of translation-update cosine similarity over 20 steps, with VA-SDS generally higher than RGB supervision." width="680" height="300" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=8" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 8: Reading the update directions"><img src="assets/projects/va-assembly/fig-08.svg" alt="Line plot of translation-update cosine similarity over 20 steps, with VA-SDS generally higher than RGB supervision." width="680" height="300" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 8 · Translation-gradient alignment under global initialization. Higher cosine similarity indicates better alignment with the ground-truth update direction.</span></figcaption>
       </figure>
-        <p class="va-context">The guidance ablation further isolates the benefit of aligning the conditioning view with the rendered optimization view. View-aligned conditioning provides more reliable transformation gradients than single-view or conventional multi-view Zero-1-to-3 guidance. <a href="https://arxiv.org/html/2611.20788v1#S5.SS5" target="_blank" rel="noopener noreferrer">Read the ablation study ↗</a></p>
       </section>
     </section>
     <section class="project-section" id="extensions" aria-labelledby="extensions-title">
       <h2 id="extensions-title">Applications</h2>
-      <p class="va-section-lead">Hierarchical 3D Part Assembly for Product Design</p>
-      <p>Lower-level parts are first arranged using a sub-assembly reference. The optimized sub-assembly is then treated as a higher-level component, preserving the relative transformations of its constituent parts. This supports structures that are not fully observable in a single exterior reference image.</p>
+      <section class="va-subsection" aria-labelledby="hierarchical-title">
+        <h3 id="hierarchical-title">Hierarchical Part Assembly</h3>
+        <p>Complex products can be assembled in stages. Lower-level parts are first arranged using a reference image of a sub-assembly. The resulting sub-assembly then becomes a component in the next stage, with its internal part transformations preserved. This allows the framework to represent internal structures that are not fully visible in a single exterior image. The method focuses on arranging fixed, separate parts to match the reference; contact reasoning, collision handling, and physical assembly constraints remain directions for future work.</p>
       <figure class="va-figure" id="fig-9">
-        <a class="va-figure-frame" href="framework.html?figure=9" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 9: A manual coffee grinder, assembled in stages"><img src="images/VA-Assembly/Fig9.svg" alt="Three stages of hierarchical assembly for a manual coffee grinder, showing reference images, separate parts, and combined results linked between stages." width="2461" height="1570" loading="lazy" decoding="async" /></a>
+        <a class="va-figure-frame" href="framework.html?figure=9" target="_blank" rel="noopener noreferrer" aria-label="Enlarge Figure 9: A manual coffee grinder, assembled in stages"><img src="assets/projects/va-assembly/fig-09.svg" alt="Three stages of hierarchical assembly for a manual coffee grinder, showing reference images, separate parts, and combined results linked between stages." width="2461" height="1570" loading="lazy" decoding="async" /></a>
         <figcaption><span>Fig. 9 · Hierarchical 3D part assembly for product design. Intermediate sub-assemblies are reused as higher-level components.</span></figcaption>
       </figure>
-      <p class="va-context">The method targets reference-consistent arrangement of fixed, separable parts. Stronger contact reasoning, collision handling, and physically constrained multi-part assembly remain future directions.</p>
-    </section>
-    <section class="va-paper-note" id="resources" aria-label="Paper source">
-      <p>Figures and results from <a href="https://arxiv.org/html/2611.20788v1" target="_blank" rel="noopener noreferrer">VA-Assembly · arXiv:2611.20788v1 ↗</a></p>
+      </section>
     </section>
     <div class="project-bottom"><a href="index.html#featured-research">← Back to Spotlight</a><a href="design-automation.html">Explore design automation →</a></div>
   </main>
