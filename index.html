@@ -13,7 +13,7 @@
   <title>Yeon-Jae Kim</title>
   <script src="theme.js?v=20261119"></script>
   <script src="research-media.js?v=20261201" defer></script>
-  <link rel="stylesheet" href="style.css?v=20261202-vision-12" />
+  <link rel="stylesheet" href="style.css?v=20261202-vision-15" />
   <link rel="stylesheet" href="project.css?v=20261119-2" />
 </head>
 <body>
@@ -79,9 +79,7 @@
                 <text x="35" y="162" text-anchor="middle">Start</text>
                 <text x="305" y="123" text-anchor="middle">Goal</text>
               </svg>
-              <figcaption>Concept · Path and timing</figcaption>
             </figure>
-            <a class="roadmap-detail-link" href="#motion-planning-work">Explore ongoing work <span aria-hidden="true">↓</span></a>
           </li>
           <li class="roadmap-stage roadmap-future">
 
@@ -92,18 +90,21 @@
             <figure class="roadmap-concept">
               <svg viewBox="0 0 340 180" role="img" aria-labelledby="contact-concept-title contact-concept-desc">
                 <title id="contact-concept-title">Peg-in-hole insertion concept</title>
-                <desc id="contact-concept-desc">A peg moves downward into an aligned slot. Two highlighted points at the opening indicate contact between the parts.</desc>
+                <desc id="contact-concept-desc">A peg moves downward into an aligned slot. An arrow from the Contact label points to the left rim contact. Highlighted circles on both rims mark where the peg touches the slot opening.</desc>
                 <path class="concept-guide" d="M170 12V155" />
                 <path class="concept-part" d="M65 95H150V145H190V95H275V160H65Z" />
                 <rect class="concept-active" x="150" y="28" width="40" height="88" rx="2" />
                 <path class="concept-arrow" d="M224 38V83m-5-6 5 6 5-6" />
                 <text x="235" y="64">Insert</text>
-                <circle class="concept-contact" cx="150" cy="98" r="4" />
-                <circle class="concept-contact" cx="190" cy="98" r="4" />
-                <path class="concept-guide" d="M146 98H89V66" />
+                <g fill="none" stroke="var(--award-ink)" stroke-width="1.5" opacity="0.4">
+                  <circle cx="150" cy="95" r="10" />
+                  <circle cx="190" cy="95" r="10" />
+                </g>
+                <circle class="concept-contact" cx="150" cy="95" r="5" />
+                <circle class="concept-contact" cx="190" cy="95" r="5" />
+                <path class="concept-arrow" style="stroke:var(--award-ink);stroke-width:1.8" d="M94 65V80H121L141 91m-8 0 8 0-4-7" />
                 <text x="64" y="56">Contact</text>
               </svg>
-              <figcaption>Concept · Peg-in-hole insertion</figcaption>
             </figure>
           </li>
           <li class="roadmap-stage roadmap-future">
@@ -131,18 +132,20 @@
                     <path class="concept-active" d="M-14 0H-6V5H-14ZM6 0H14V5H6Z" />
                   </g>
                 </defs>
-                <text x="10" y="17">Feasible · bearing → ring</text>
+                <text class="sequence-part-label" x="39" y="17" text-anchor="middle">Shaft</text>
+                <text class="sequence-part-label" x="90" y="34" text-anchor="middle">Bearing</text>
+                <text class="sequence-part-label" x="145" y="17" text-anchor="middle">Ring</text>
+                <path d="M145 22V37" fill="none" stroke="var(--muted)" stroke-width="1" />
                 <!-- Separate parts, then bearing seated against the shoulder and retained. -->
                 <use href="#sequence-shaft" x="39" y="26" />
-                <use href="#sequence-bearing" x="98" y="45" />
-                <path class="concept-active" d="M135 42A11 11 0 1 0 135 60L131 56A6 6 0 1 1 131 46Z" />
+                <use href="#sequence-bearing" x="90" y="45" />
+                <path class="concept-active" transform="translate(10 0)" d="M135 42A11 11 0 1 0 135 60L131 56A6 6 0 1 1 131 46Z" />
                 <path class="concept-arrow" d="M155 53H197m-7-6 7 6-7 6" />
                 <use href="#sequence-shaft" x="253" y="26" />
                 <use href="#sequence-bearing" x="253" y="52" />
                 <use href="#sequence-ring" x="253" y="46" />
                 <path class="concept-arrow" style="stroke-width:2.5" d="m291 54 6 6 12-14" />
                 <path d="M10 89H330" fill="none" stroke="var(--line)" />
-                <text x="10" y="108">Infeasible · ring → bearing</text>
                 <!-- The installed ring projects beyond the bearing bore, blocking insertion. -->
                 <use href="#sequence-shaft" x="39" y="119" />
                 <use href="#sequence-ring" x="39" y="139" />
@@ -155,15 +158,10 @@
                 <path class="concept-arrow" d="m286 127 5 5 5-5" />
                 <path class="concept-arrow" style="stroke-width:2.5" d="m285 138 12 12m0-12-12 12" />
               </svg>
-              <figcaption>Concept · Assembly sequence feasibility</figcaption>
             </figure>
           </li>
         </ol>
-        <section class="ongoing-work" id="motion-planning-work" aria-labelledby="ongoing-work-title">
-          <header class="ongoing-work-heading">
-            <p class="research-type">Stage 01 · Ongoing research</p>
-            <h3 id="ongoing-work-title">Robot Motion Planning</h3>
-          </header>
+        <section class="ongoing-work" id="motion-planning-work" aria-label="Stage 01: Robot Motion Planning research details">
             <div class="motion-studies">
               <section class="motion-study motion-study-current" aria-labelledby="current-motion-title">
                 <div class="study-copy">
