@@ -90,10 +90,11 @@ All conference assets are in `assets/projects/design-automation/`:
 
 - `KSPE_2026_Conference_Presentation_Kim_Yeonjae.pdf`: source presentation for the explanations; no public slide button is displayed.
 - `product_specification.svg`, `asset_generation.svg`, and `3D_part_arrangement.png`: original method figures, displayed without cropping and linked to their full-size files.
-- `multi-vairant_bikes.mp4`, `manufacturing_pipeline.mp4`, and `coffee_grinder.mp4`: original supplied videos, preserved unchanged. The latter two also contain unrelated demonstrations.
+- `multi-vairant_bikes.mp4` and `coffee_grinder.mp4`: original supplied videos, preserved unchanged. The coffee grinder source also contains unrelated demonstrations.
+- `manufacturing_pipeline.mp4`: updated supplied manufacturing demonstration (December 3, 2026), preserved as the 1920×1080 source for Application. The previous manufacturing excerpts and posters have been removed.
+- `manufacturing-pipeline-cropped.mp4`: the full updated manufacturing video, cropped to 1808×882 at x=56, y=100 to remove exterior whitespace. Application uses this version.
 - `coffee-grinder-design-cropped.mp4`: 69.5–80.0 seconds of `coffee_grinder.mp4`, cropped to 1604×738 at x=158, y=172.
 - `bicycle-variants-cropped.mp4`: the full bicycle demonstration, cropped to 1750×838 at x=84, y=118.
-- `manufacturing-workflow-cropped.mp4`: 10–32 seconds of `manufacturing_pipeline.mp4`, cropped to 1806×876 at x=56, y=102.
-- Matching `*-cropped-poster.jpg` files use source frames at 70, 5, and 20 seconds, respectively, with the same crop rectangles.
+- Matching `*-cropped-poster.jpg` files use source frames at 70 and 5 seconds, respectively, with the same crop rectangles.
 
-Cropped videos are H.264/yuv420p with fast-start metadata. The player uses each video's native width and height rather than a forced 16:9 box. Crops remove only outside whitespace; diagrams, labels, and moving content remain visible. Earlier uncropped excerpts and posters are retained but are no longer referenced by the page. The award-photo placeholder remains available.
+Cropped videos are H.264/yuv420p with fast-start metadata. The player uses each video's native width and height rather than a forced 16:9 box. Crops remove only outside whitespace; diagrams, labels, and moving content remain visible. Earlier coffee-grinder and bicycle excerpts and posters are retained but are no longer referenced by the page. The award-photo placeholder remains available.
