@@ -19,11 +19,11 @@
     let token = null;
     let ownerVerified = false;
 
-    async function request(path, { method = 'GET', body, credential = token, raw = false } = {}) {
+    async function request(path, { method = 'GET', body, credential = token, raw = false, object = false } = {}) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 15000);
       try {
-        const headers = { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
+        const headers = { Accept: raw ? 'application/vnd.github.raw+json' : object ? 'application/vnd.github.object+json' : 'application/vnd.github+json' };
         if (credential) headers.Authorization = 'Bearer ' + credential;
         if (body) headers['Content-Type'] = 'application/json';
         const response = await fetcher('https://api.github.com' + path, { method, headers, body: body ? JSON.stringify(body) : undefined, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error', signal: controller.signal });
@@ -59,7 +59,7 @@
 
     async function read() {
       let file;
-      try { file = await request(path + '?ref=' + encodeURIComponent(config.branch)); }
+      try { file = await request(path + '?ref=' + encodeURIComponent(config.branch), { object: true }); }
       catch (error) {
         if (error.code === 404) return { snapshot: { version: 1, topics: {}, drafts: {}, map: null }, sha: null, missing: true };
         throw error;

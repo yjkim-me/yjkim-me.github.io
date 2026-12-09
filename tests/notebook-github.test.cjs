@@ -122,3 +122,14 @@ test('UTF-8 base64 survives Korean, emoji and multiline content', () => {
   const text = '생각과 질문\n🦾 é 3D representation';
   assert.equal(api.decode(api.encode(text)), text);
 });
+
+test('large notebooks use object metadata followed by a raw content read', async () => {
+  const accepts = [];
+  const client = api.create(async (url, request) => {
+    accepts.push(request.headers.Accept);
+    if (request.headers.Accept === 'application/vnd.github.object+json') return response({ sha: 'large-file', type: 'file', encoding: 'none' });
+    return response(JSON.stringify(blank()));
+  });
+  assert.equal((await client.read()).sha, 'large-file');
+  assert.deepEqual(accepts, ['application/vnd.github.object+json', 'application/vnd.github.raw+json']);
+});
