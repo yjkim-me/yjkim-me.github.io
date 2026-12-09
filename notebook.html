@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="An evolving research notebook on robot manipulation: perception, motion planning, learning, and contact. Explore connected topics, questions, and reading notes." />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="canonical" href="https://yjkim-me.github.io/notebook.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Research Notebook | Yeon-Jae Kim" />
+  <meta property="og:description" content="A working map of questions, ideas, and reading notes around robot manipulation." />
+  <meta property="og:url" content="https://yjkim-me.github.io/notebook.html" />
+  <title>Research Notebook | Yeon-Jae Kim</title>
+  <script src="theme.js?v=20261119"></script>
+  <link rel="stylesheet" href="style.css?v=20261209-notebook" />
+  <link rel="stylesheet" href="notebook.css?v=20261209-online-1" />
+  <script src="notebook-data.js?v=20261209-3" defer></script>
+  <script src="notebook-storage.js?v=20261209-online-1" defer></script>
+  <script src="notebook-github.js?v=20261209-online-1" defer></script>
+  <script src="notebook.js?v=20261209-online-1" defer></script>
+</head>
+<body class="notebook-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="nav-shell"><a class="site-name" href="index.html#about">Yeon-Jae Kim</a><div class="nav-controls"><nav aria-label="Primary navigation"><a href="index.html#about">Home</a><a href="index.html#research">Vision</a><a href="index.html#publications">Research</a><a href="notebook.html" aria-current="page">Notebook</a><a href="index.html#contact">Contact</a></nav><button class="theme-toggle" type="button" aria-label="Switch to dark mode" hidden>
+    <svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 0 0 20.5 13Z" /></svg>
+    <svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+  </button></div></div></header>
+  <main id="main" class="notebook-shell">
+    <header class="notebook-heading">
+      <div><p class="notebook-eyebrow">An open-ended research notebook</p><h1>Thinking out loud<span aria-hidden="true">.</span></h1></div>
+      <p>A few questions, a few connections.<br /> A map that grows as I learn.</p>
+    </header>
+    <section class="notebook-account" aria-label="Notebook access">
+      <div><span id="access-label">Public notebook</span><p id="cloud-status" role="status" aria-live="polite">Loading the online notebook…</p></div>
+      <div class="entry-actions"><button type="button" class="notebook-action" id="owner-signin">Owner sign in</button><button type="button" class="notebook-action" id="owner-signout" hidden>Sign out</button><button type="button" class="notebook-action" id="retry-sync" hidden>Retry save</button><button type="button" class="notebook-action" id="export-unsynced" hidden>Export unsynced edits</button><button type="button" class="notebook-action" id="export-local" hidden>Export local notebook</button><button type="button" class="notebook-action" id="reload-online">Load latest</button></div>
+    </section>
+    <p id="local-migration" class="local-migration" hidden>Earlier notes were found in this browser. Export them here, then import the backup after signing in on the website.</p>
+    <form id="owner-form" class="owner-form" hidden>
+      <h2>Owner access</h2>
+      <p>Use a fine-grained GitHub token from <strong>yjkim-me</strong>, limited to <strong>yjkim-me.github.io</strong> with <strong>Contents: Read and write</strong>. The token stays in memory until you sign out or close this page.</p>
+      <label for="owner-token">GitHub token</label><input id="owner-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required />
+      <div class="entry-actions"><button type="submit" class="notebook-action primary">Unlock editing</button><button type="button" class="notebook-action" id="cancel-signin">Cancel</button><a href="https://github.com/settings/personal-access-tokens/new?name=Research%20Notebook&amp;target_name=yjkim-me&amp;contents=write" target="_blank" rel="noopener noreferrer">Create a restricted token</a></div>
+      <p class="owner-public-note">Saved notes, comments, and map changes are public. Unfinished text drafts stay in this browser. Archiving hides a topic on the map; it does not erase GitHub history.</p>
+      <p id="signin-error" role="alert"></p>
+    </form>
+    <div class="notebook-workspace">
+      <section class="map-paper" aria-label="Interactive research topic map">
+        <div class="map-viewport" id="map-viewport" tabindex="0" aria-label="Topic map. Scroll to explore or use Tab to move between topics." aria-describedby="map-help">
+          <div class="map-sizer" id="map-sizer"><div class="map-canvas" id="map-canvas">
+            <svg class="map-connections" id="map-connections" viewBox="0 0 1120 770" aria-hidden="true">
+              <defs><marker id="map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 8 5 1 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></marker></defs>
+            </svg>
+            <div class="map-annotation annotation-top" aria-hidden="true">perceive. reason. act.</div>
+            <div class="map-annotation annotation-bottom" aria-hidden="true">different branches, shared questions…</div>
+            <svg class="gripper-doodle" viewBox="0 0 88 84" fill="none" aria-hidden="true"><path d="m36 5 20 2-2 24-20-1zM30 32l29 2 6 15-11 20-8-4 8-17-18-1-9 16-9-5 11-20M38 15l11 1M37 23l11 1M38 72l-3 8m20-6 2 7m-10-7v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <div id="map-nodes"></div>
+          </div></div>
+        </div>
+        <div class="map-toolbar">
+          <p id="map-help">Drag or scroll to explore. Click a topic for notes.</p>
+          <button class="notebook-action" type="button" id="edit-map" aria-pressed="false" hidden>Edit map</button>
+          <div class="zoom-controls" role="group" aria-label="Map zoom"><button type="button" id="zoom-out" aria-label="Zoom out">−</button><output id="zoom-value" aria-live="polite">100%</output><button type="button" id="zoom-in" aria-label="Zoom in">+</button><button type="button" id="zoom-fit">Reset view</button></div>
+        </div>
+      </section>
+      <aside class="note-panel" id="note-panel" aria-labelledby="note-title">
+        <div class="note-panel-top"><p id="note-category" class="note-category">The big picture</p><button type="button" id="back-to-map">Back to map</button></div>
+        <h2 id="note-title" tabindex="-1">Robot Manipulation</h2>
+        <p class="note-intro" id="note-intro">Select a topic on the map to explore its questions and notes.</p>
+        <div class="note-tabs" role="group" aria-label="Note type"><button type="button" id="thoughts-tab" aria-pressed="true" aria-controls="note-content">Thoughts & questions</button><button type="button" id="papers-tab" aria-pressed="false" aria-controls="note-content">Paper notes <span id="paper-count">0</span></button></div>
+        <div id="note-content"></div>
+        <div class="note-related"><h3>Connected topics</h3><div id="related-topics"></div></div>
+        <div class="notebook-storage" id="owner-storage" hidden>
+          <p>Saved changes are published to GitHub and available on other computers. Drafts stay in this browser until you save them.</p>
+          <div class="entry-actions" id="notebook-backups"><button type="button" class="notebook-action" id="export-notebook">Export backup</button><button type="button" class="notebook-action" id="import-notebook">Import backup</button><button type="button" class="notebook-action" id="import-local" hidden>Publish local notebook</button><button type="button" class="notebook-action" id="recover-pending" hidden>Recover unsynced edits</button></div>
+          <input type="file" id="import-notebook-file" accept="application/json,.json" aria-label="Import notebook backup" hidden />
+          <div id="editor-status" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </div>
+    <noscript><div class="notebook-noscript"><h2>Explore the notebook</h2><p>The interactive map needs JavaScript. Topics include Perception (3D representations, object pose, affordances), Motion Planning (diffusion models, trajectory optimization), Learning &amp; Policies (imitation learning, vision–language–action), and Contact &amp; Assembly (force, touch, assembly planning).</p></div></noscript>
+  </main>
+  <footer><div class="footer-shell"><span>© 2026 Yeon-Jae Kim</span><a href="index.html">Back to home</a></div></footer>
+</body>
+</html>

@@ -98,3 +98,80 @@ All conference assets are in `assets/projects/design-automation/`:
 - Matching `*-cropped-poster.jpg` files use source frames at 70 and 5 seconds, respectively, with the same crop rectangles.
 
 Cropped videos are H.264/yuv420p with fast-start metadata. The player uses each video's native width and height rather than a forced 16:9 box. Crops remove only outside whitespace; diagrams, labels, and moving content remain visible. Earlier coffee-grinder and bicycle excerpts and posters are retained but are no longer referenced by the page. The award-photo placeholder remains available.
+
+
+## Research Notebook
+
+`notebook.html` is the interactive doodle map, linked from the navigation on the homepage and both project pages. The map starts at Robot Manipulation and branches into Perception, Motion Planning, Learning & Policies, and Contact & Assembly. It uses the existing theme, with no build step or external dependencies.
+
+- `notebook.css` — dotted paper, hand-drawn topic shapes, responsive note panel, and theme colors.
+- `notebook.js` — topic selection, map editing, note and paper/comment editors, shareable links, zoom, and scrolling.
+- `notebook-storage.js` — validated notebook state, local drafts, backups, recovery, and concurrent-tab protection.
+- `notebook-github.js` — owner authentication and GitHub Contents API reads/writes.
+- `notebook-published.json` — shared, published notebook data, committed by the owner editor.
+- `notebook-data.js` — topic positions, connections, questions, personal notes, and paper summaries. This supplies the initial map and starter questions. Owner edits override it through the shared JSON file; there is no automatic research feed.
+
+Each topic has a stable `id`. Link directly to a topic with `notebook.html#perception`, for example. Its `parent` supplies the map connection, and `related` supplies the connected-topic buttons. Coordinates refer to the 1120 by 770 map. Topic nodes are keyboard-accessible; use Tab to navigate, Enter to select, and the connected-topic buttons to follow relationships. Use Reset view to restore the starting zoom; on small screens the map remains scrollable to keep text legible.
+
+Initial questions are explicitly labeled starter prompts. Personal notes and paper summaries are intentionally empty until real content is supplied; do not present invented writing or papers as the author's work. All public content is rendered as plain text, including Korean and multiline text.
+
+Add personal writing to a topic's `notes` array:
+
+```js
+notes: [{
+  title: 'A question to investigate',
+  date: '2026-12-09',
+  body: 'Your note, observation, or idea.\nA second paragraph.'
+}]
+```
+
+Add a verified paper and your own summary to its `papers` array:
+
+```js
+papers: [{
+  title: 'Actual paper title',
+  url: 'https://example.org/paper',
+  year: '2026',
+  summary: 'The problem and key idea, in your own words.',
+  takeaway: 'How this connects to your research.',
+  questions: 'Limitations, open questions, or an experiment to try.'
+}]
+```
+
+The example URL above is documentation only. Paper links accept HTTP(S) URLs. Publish changes through the existing GitHub Pages workflow. When updating the scripts or styles, bump the corresponding version query in `notebook.html` so returning visitors receive the new content.
+
+
+### Owner sign-in
+
+Open https://yjkim-me.github.io/notebook.html and choose **Owner sign in**. Create a **fine-grained personal access token** while signed in to **yjkim-me**. Choose that account as resource owner, **Only select repositories → yjkim-me.github.io**, an expiration date, and **Repository permissions → Contents → Read and write**. Metadata read access is included by GitHub. Paste the token into the page's masked input, never into source files or chat. See [GitHub's token instructions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
+The editor verifies GitHub user ID `113889625`, login `yjkim-me`, repository ownership and admin access, and rejects owner-only mode if another direct collaborator has write access. GitHub enforces repository write permissions for every update; hiding editor controls is not the authorization boundary. The token is held only in page memory, cleared on sign-out/reload, excluded from browser storage and backups, and sent only to `api.github.com`. Login is allowed on the published HTTPS origin and local development hosts. Do not add untrusted scripts to this page. Anyone who possesses your token can use its granted GitHub permissions; revoke a lost token in GitHub settings.
+
+### Editing in the browser
+
+- Use **Add thought** in Thoughts & questions to create a note. Edit or remove individual notes; removal offers Undo.
+- Use **Add paper** in Paper notes for a title, optional HTTP(S) link, year, summary, and first comment. Each paper has its own **Add comment**, **Edit comment**, and **Remove comment** controls.
+- Unsaved text drafts are kept per topic and tab. Switching topics or reloading preserves them. Save commits the entry; Discard draft clears it with an Undo option.
+- Use **Edit map** below the canvas to drag nodes, or use arrow keys (Shift for larger steps). Select a node to change its name, subtitle, description, parent, and color; **Save topic** applies those fields. Field drafts are preserved separately from saved map settings. **Discard changes** restores saved fields. **Done editing** returns to reading notes.
+- **Add child topic** places a new connected node in an open space. The canvas expands as needed. Topic IDs stay stable through renaming and movement, so their writing stays attached.
+- **Archive topic** hides a leaf without removing its writing. Move or archive its children first. Expand Archived topics in map edit mode to restore a topic; needed ancestors are restored with it. The central topic cannot be archived.
+
+### Online storage, conflicts, and backups
+
+Saved notes, paper comments, and map changes are **public**. Each save writes `notebook-published.json` on `main` using the [GitHub Contents API](https://docs.github.com/en/rest/repos/contents); GitHub Pages then deploys the commit. The page also reads the current JSON directly from that API, so other computers can read it without waiting for a Pages rebuild. Reload or use **Load latest** to refresh an open page. Sign in again on each computer to edit. There is no background live collaboration or automatic research feed.
+
+Wait for **Saved online** before closing the page. Node moves are saved after a short debounce; form fields are published by their Save button. Unfinished drafts stay in that browser and are never included in the public JSON. Archived/removed entries can remain in the JSON and Git history; archiving is not confidential storage or permanent deletion.
+
+Writes include the file's current blob SHA. If another computer saved first, GitHub rejects the stale write instead of replacing newer content. The page retains unsynced edits and offers **Export unsynced edits**, **Retry save**, and **Load latest**. After loading latest, **Recover unsynced edits** restores the previous snapshot when its base SHA still matches, or merges writing as copies while retaining current map settings when it does not. Review positions and removals manually after a conflict. Network failures do not claim success, and a later read recognizes a completed write whose response was lost. Recovery copies are separate per page session to avoid overwriting another tab's recovery data.
+
+Local keys: `yeonjae-notebook-online-v1` holds cached state and unfinished drafts; `yeonjae-notebook-pending-v1-*` holds unsynced recovery copies. Neither contains tokens. These local copies are supplementary; successfully published content lives in GitHub. API outages/rate limits leave the notebook read-only until a fresh remote version can be fetched. Initial public loading falls back to the deployed JSON if necessary.
+
+To migrate the earlier local-only notebook, sign in on the **same browser and origin** and choose **Publish local notebook**. This merges saved entries and custom topics from `yeonjae-notebook-v1` and publishes them. Existing map settings take precedence if an online map already exists. Drafts remain local. For a previous `file:` URL or a different origin, use **Export local notebook** on that page (no login needed for this local export), then import the backup on the published site. The old local data is not deleted automatically.
+
+**Export backup** downloads JSON including unfinished drafts. **Import backup** validates and merges it; saved entries then publish online, while drafts stay local. Conflicting entries become copies. Current map settings are retained and missing topics added; a map is restored directly when no override exists. Conflicting open drafts stop import without changing anything. Links accept HTTP(S); text is rendered without HTML interpretation. Keep exported backups private if they contain unfinished drafts.
+
+Run the state and authenticated persistence checks with:
+
+```sh
+node --test tests/notebook-storage.test.cjs tests/notebook-github.test.cjs
+```
