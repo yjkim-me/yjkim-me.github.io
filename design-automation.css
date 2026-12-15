@@ -16,7 +16,6 @@
 .design-video { width: 100%; min-width: 0; margin: 0; }
 .design-video video { display: block; width: 100%; height: auto; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .design-page .conference-gallery { width: min(100%, 960px); margin: 0 auto; }
-.design-page .conference-photo-placeholder { background: var(--band); }
 @media(max-width: 600px) {
   .design-page { --topic-title-gap: 24px; --copy-media-gap: 16px; --example-gap: 36px; }
   .design-page .project-shell { width: calc(100% - 40px); }
