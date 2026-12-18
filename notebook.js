@@ -8,6 +8,11 @@
   const sizer = document.getElementById('map-sizer');
   const panel = document.getElementById('note-panel');
   const content = document.getElementById('note-content');
+  const workspace = document.querySelector('.notebook-workspace');
+  const mapHelp = document.getElementById('map-help');
+  const exploreHelp = mapHelp.textContent;
+  // Keep saved writing and its editor available for when the notebook has content.
+  const notesEnabled = false;
   let browserStorage;
   try { browserStorage = window.localStorage; } catch { /* Local-file access can be restricted. */ }
   const baseTopics = topics;
@@ -298,8 +303,20 @@
 
   function renderContent() {
     document.getElementById('edit-map').hidden = !canEdit();
+    panel.hidden = !editingMap && !notesEnabled;
+    workspace.classList.toggle('map-only', panel.hidden);
+    if (panel.hidden) {
+      content.replaceChildren();
+      return;
+    }
+    panel.dataset.group = selected.group;
+    document.getElementById('note-category').textContent = groups[selected.group] || 'Research notes';
+    document.getElementById('note-title').textContent = selected.title;
+    document.getElementById('note-intro').textContent = selected.intro || '';
+    document.querySelector('.note-related').hidden = editingMap;
     document.querySelector('.note-tabs').hidden = editingMap;
     if (editingMap) { content.replaceChildren(); renderMapEditor(); return; }
+    renderRelatedTopics();
     thoughtsTab.setAttribute('aria-pressed', String(view === 'thoughts'));
     papersTab.setAttribute('aria-pressed', String(view === 'papers'));
     content.replaceChildren();
@@ -451,14 +468,7 @@
     }
   }
 
-  function selectTopic(id, { navigate = false, focus = false, center = false } = {}) {
-    selected = byId.get(id) || topics[0];
-    buttons.forEach((button, key) => button.setAttribute('aria-pressed', String(key === selected.id)));
-    edges.forEach((edge, key) => edge.classList.toggle('is-active', key === selected.id || byId.get(key).parent === selected.id));
-    panel.dataset.group = selected.group;
-    document.getElementById('note-category').textContent = groups[selected.group] || 'Research notes';
-    document.getElementById('note-title').textContent = selected.title;
-    document.getElementById('note-intro').textContent = selected.intro || '';
+  function renderRelatedTopics() {
     const related = document.getElementById('related-topics');
     related.replaceChildren();
     const connections = new Set([...(selected.related || []), selected.parent, ...topics.filter(topic => topic.parent === selected.id).map(topic => topic.id)]);
@@ -468,13 +478,19 @@
       button.addEventListener('click', () => selectTopic(id, { navigate: true, focus: true, center: true }));
       related.append(button);
     });
+  }
+
+  function selectTopic(id, { navigate = false, focus = false, center = false } = {}) {
+    selected = byId.get(id) || topics[0];
+    buttons.forEach((button, key) => button.setAttribute('aria-pressed', String(key === selected.id)));
+    edges.forEach((edge, key) => edge.classList.toggle('is-active', key === selected.id || byId.get(key).parent === selected.id));
     renderContent();
     if (navigate && location.hash !== '#' + selected.id) {
       // Hash navigation keeps topic links shareable without scrolling to a node.
       try { history.pushState(null, '', '#' + selected.id); } catch { /* Local-file previews may restrict history. */ }
     }
     if (center) centerTopic(selected);
-    if (focus) {
+    if (focus && !panel.hidden) {
       document.getElementById('note-title').focus({ preventScroll: true });
       if (window.matchMedia('(max-width: 1050px)').matches) panel.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
@@ -495,12 +511,11 @@
     button.style.width = topic.width + 'px';
     button.style.setProperty('--rotation', (topic.rotation || 0) + 'deg');
     button.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-controls', 'note-panel');
-    button.setAttribute('aria-label', topic.title + ': open notes');
+    button.setAttribute('aria-label', topic.title);
     button.append(element('span', 'node-title', topic.title), element('span', 'node-subtitle', topic.subtitle));
     button.addEventListener('click', () => {
       if (suppressClick === topic.id) { suppressClick = null; return; }
-      selectTopic(topic.id, { navigate: true, focus: !editingMap });
+      selectTopic(topic.id, { navigate: true, focus: notesEnabled && !editingMap });
     });
     button.addEventListener('keydown', event => {
       if (!editingMap || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
@@ -599,7 +614,7 @@
     const button = document.getElementById('edit-map');
     button.textContent = editingMap ? 'Done editing' : 'Edit map';
     button.setAttribute('aria-pressed', String(editingMap));
-    document.getElementById('map-help').textContent = editingMap ? 'Drag nodes to move. Select a topic to edit its details.' : 'Drag or scroll to explore. Click a topic for notes.';
+    mapHelp.textContent = editingMap ? 'Drag nodes to move. Select a topic to edit its details.' : exploreHelp;
     renderContent();
   });
   thoughtsTab.addEventListener('click', () => { view = 'thoughts'; renderContent(); });
@@ -719,7 +734,8 @@
   }
   function updateAccess() {
     const owner = canEdit();
-    document.getElementById('access-label').textContent = owner ? 'Owner editing · saved changes are public' : 'Public notebook · read only';
+    document.getElementById('access-label').hidden = !owner;
+    document.getElementById('access-label').textContent = 'Owner editing · saved changes are public';
     document.getElementById('owner-signin').hidden = cloud.signedIn();
     document.getElementById('owner-signout').hidden = !cloud.signedIn();
     document.getElementById('owner-signout').disabled = uploadBusy || accessBusy;
@@ -739,7 +755,7 @@
       document.querySelector('.map-paper').classList.remove('is-editing');
       document.getElementById('edit-map').textContent = 'Edit map';
       document.getElementById('edit-map').setAttribute('aria-pressed', 'false');
-      document.getElementById('map-help').textContent = 'Drag or scroll to explore. Click a topic for notes.';
+      mapHelp.textContent = exploreHelp;
     }
     if (lastOwnerView !== owner) renderContent();
     lastOwnerView = owner;
@@ -787,7 +803,7 @@
     accessBusy = true;
     remoteLoaded = false;
     updateAccess();
-    document.querySelector('.notebook-workspace').inert = true;
+    workspace.inert = true;
     cloudStatus('Loading the online notebook…');
     try {
       const result = await cloud.read();
@@ -802,7 +818,7 @@
       for (const copy of pendingCopies()) {
         if (JSON.stringify(window.NotebookGitHub.publicSnapshot(notebook.validate(copy.snapshot))) === JSON.stringify(window.NotebookGitHub.publicSnapshot(snapshot))) clearPending(copy.key);
       }
-      cloudStatus(cloud.signedIn() ? (pendingCopies().length ? 'Latest version loaded. Unsynced edits are available under Recover unsynced edits.' : 'Connected to GitHub · changes publish when you save.') : 'Latest published version. Sign in as the owner to edit.');
+      cloudStatus(cloud.signedIn() ? (pendingCopies().length ? 'Latest version loaded. Unsynced edits are available under Recover unsynced edits.' : 'Connected to GitHub · changes publish when you save.') : '');
     } catch (error) {
       if (error.code === 401) cloud.signOut();
       if (initial) {
@@ -815,8 +831,8 @@
       cloudStatus('Live version unavailable. Showing a read-only copy. ' + error.message, true);
     } finally {
       accessBusy = false;
-      document.querySelector('.notebook-workspace').inert = false;
-      document.querySelector('.notebook-workspace').hidden = false;
+      workspace.inert = false;
+      workspace.hidden = false;
       refreshMap();
       fitMap();
       centerTopic(selected);
@@ -901,7 +917,7 @@
       if (dirty || uploadBusy) { event.preventDefault(); event.returnValue = ''; }
     });
     // Never show cached, unsynced owner edits in the public reading view.
-    document.querySelector('.notebook-workspace').hidden = true;
+    workspace.hidden = true;
     loadOnline(true);
   }
   document.getElementById('export-notebook').addEventListener('click', () => {

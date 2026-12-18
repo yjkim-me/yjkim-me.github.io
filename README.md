@@ -111,7 +111,9 @@ Cropped videos are H.264/yuv420p with fast-start metadata. The player uses each 
 - `notebook-published.json` — shared, published notebook data, committed by the owner editor.
 - `notebook-data.js` — topic positions, connections, questions, personal notes, and paper summaries. This supplies the initial map and starter questions. Owner edits override it through the shared JSON file; there is no automatic research feed.
 
-Each topic has a stable `id`. Link directly to a topic with `notebook.html#perception`, for example. Its `parent` supplies the map connection, and `related` supplies the connected-topic buttons. Coordinates refer to the 1120 by 770 map. Topic nodes are keyboard-accessible; use Tab to navigate, Enter to select, and the connected-topic buttons to follow relationships. Use Reset view to restore the starting zoom; on small screens the map remains scrollable to keep text legible.
+The Notebook currently shows only the map. Selecting a topic highlights its connections and updates the shareable link. The notes panel, starter prompts, and paper tabs are paused. To restore them, set `notesEnabled` to `true` in `notebook.js` and update its version in `notebook.html`. The note examples and editing instructions below apply when that panel is enabled. Owner map editing and backups remain available.
+
+Each topic has a stable `id`. Link directly to a topic with `notebook.html#perception`, for example. Its `parent` supplies the map connection, and `related` supplies the connected-topic buttons. Coordinates refer to the 1120 by 770 map. Topic nodes are keyboard-accessible; use Tab to navigate and Enter to select. Use Reset view to restore the starting zoom; on small screens the map remains scrollable to keep text legible.
 
 Initial questions are explicitly labeled starter prompts. Personal notes and paper summaries are intentionally empty until real content is supplied; do not present invented writing or papers as the author's work. All public content is rendered as plain text, including Korean and multiline text.
 
@@ -152,7 +154,7 @@ The editor verifies GitHub user ID `113889625`, login `yjkim-me`, repository own
 - Use **Add thought** in Thoughts & questions to create a note. Edit or remove individual notes; removal offers Undo.
 - Use **Add paper** in Paper notes for a title, optional HTTP(S) link, year, summary, and first comment. Each paper has its own **Add comment**, **Edit comment**, and **Remove comment** controls.
 - Unsaved text drafts are kept per topic and tab. Switching topics or reloading preserves them. Save commits the entry; Discard draft clears it with an Undo option.
-- Use **Edit map** below the canvas to drag nodes, or use arrow keys (Shift for larger steps). Select a node to change its name, subtitle, description, parent, and color; **Save topic** applies those fields. Field drafts are preserved separately from saved map settings. **Discard changes** restores saved fields. **Done editing** returns to reading notes.
+- Use **Edit map** below the canvas to drag nodes, or use arrow keys (Shift for larger steps). Select a node to change its name, subtitle, description, parent, and color; **Save topic** applies those fields. Field drafts are preserved separately from saved map settings. **Discard changes** restores saved fields. **Done editing** returns to the map.
 - **Add child topic** places a new connected node in an open space. The canvas expands as needed. Topic IDs stay stable through renaming and movement, so their writing stays attached.
 - **Archive topic** hides a leaf without removing its writing. Move or archive its children first. Expand Archived topics in map edit mode to restore a topic; needed ancestors are restored with it. The central topic cannot be archived.
 
